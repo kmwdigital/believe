@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Website Pre-Launch Checklist</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; color: #1a1a1a; min-height: 100vh; padding: 2rem 1rem; }
+  .container { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .subtitle { font-size: 14px; color: #666; margin-bottom: 1.5rem; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .stat { background: white; border-radius: 10px; padding: 14px; text-align: center; border: 0.5px solid #e0ddd6; }
+  .stat-num { font-size: 22px; font-weight: 600; }
+  .stat-lbl { font-size: 12px; color: #888; margin-top: 2px; }
+  .prog-wrap { background: #e8e6e0; border-radius: 20px; height: 6px; margin-bottom: 1.5rem; overflow: hidden; }
+  .prog-bar { height: 6px; border-radius: 20px; background: #1D9E75; transition: width 0.3s; width: 0%; }
+  .section { background: white; border-radius: 12px; border: 0.5px solid #e0ddd6; margin-bottom: 1rem; overflow: hidden; }
+  .sec-header { padding: 12px 16px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 0.5px solid #e8e6e0; display: flex; align-items: center; gap: 8px; }
+  .sec-badge { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 20px; }
+  .item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 16px; cursor: pointer; transition: background 0.12s; border-bottom: 0.5px solid #f0ede8; }
+  .item:last-child { border-bottom: none; }
+  .item:hover { background: #fafaf8; }
+  .item.done { background: #fafaf8; }
+  .item.done .item-text { text-decoration: line-through; color: #aaa; }
+  .item.done .item-note { color: #bbb; }
+  .cb { width: 18px; height: 18px; border: 1.5px solid #ccc; border-radius: 5px; flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .cb.checked { background: #1D9E75; border-color: #1D9E75; }
+  .cb.checked::after { content: ''; display: block; width: 5px; height: 9px; border: 2px solid white; border-top: none; border-left: none; transform: rotate(45deg) translate(-1px,-1px); }
+  .item-text { font-size: 14px; line-height: 1.5; }
+  .item-note { font-size: 12px; color: #888; margin-top: 1px; }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 10px; }
+  .reset-btn { font-size: 12px; padding: 6px 14px; border-radius: 8px; border: 0.5px solid #ccc; background: white; color: #666; cursor: pointer; }
+  .reset-btn:hover { background: #f5f5f3; }
+  .prog-label { font-size: 13px; color: #666; }
+  .launch-banner { display: none; background: #E1F5EE; border: 0.5px solid #5DCAA5; color: #0F6E56; border-radius: 10px; padding: 14px 18px; text-align: center; font-size: 15px; font-weight: 500; margin-bottom: 1.5rem; }
+  @media print {
+    body { background: white; padding: 1rem; }
+    .reset-btn { display: none; }
+    .item { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="launch-banner" id="launch-banner">🎉 All checks complete — you're clear to launch!</div>
+
+  <div class="top-bar">
+    <div>
+      <h1>🚀 Pre-Launch Checklist</h1>
+      <div class="subtitle">Website Design & Build — Week 6</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="prog-label" id="prog-label">0 / 0</span>
+      <button class="reset-btn" onclick="resetAll()">↺ Reset</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num" id="s-total">0</div><div class="stat-lbl">Total checks</div></div>
+    <div class="stat"><div class="stat-num" id="s-done" style="color:#1D9E75">0</div><div class="stat-lbl">Completed</div></div>
+    <div class="stat"><div class="stat-num" id="s-left" style="color:#854F0B">0</div><div class="stat-lbl">Remaining</div></div>
+  </div>
+
+  <div class="prog-wrap"><div class="prog-bar" id="prog-bar"></div></div>
+
+  <div id="checklist"></div>
+</div>
+
+<script>
+const sections = [
+  {
+    label: "Content & Pages",
+    color: { bg: "#E6F1FB", text: "#185FA5", border: "#85B7EB" },
+    items: [
+      { text: "All pages are live and accessible", note: "Click through every page in the nav" },
+      { text: "No placeholder or dummy content remaining", note: "Lorem ipsum, temp images, test names" },
+      { text: "All copy proofread and approved by client" },
+      { text: "Contact form tested and submitting correctly", note: "Send a test submission and confirm delivery" },
+      { text: "All internal links work and go to the correct pages" },
+      { text: "All external links open correctly", note: "And in a new tab if needed" },
+      { text: "Images are high quality and correctly cropped" },
+      { text: "Favicon is set", note: "The small icon in the browser tab" },
+    ]
+  },
+  {
+    label: "SEO",
+    color: { bg: "#EAF3DE", text: "#3B6D11", border: "#97C459" },
+    items: [
+      { text: "Every page has a unique, descriptive page title" },
+      { text: "Every page has a meta description" },
+      { text: "H1 heading exists on every page", note: "One H1 per page only" },
+      { text: "Image alt text added across the site" },
+      { text: "Google Analytics or tracking code installed and verified" },
+      { text: "Google Search Console connected and sitemap submitted" },
+      { text: "robots.txt is correct and not blocking search engines" },
+    ]
+  },
+  {
+    label: "Design & Mobile",
+    color: { bg: "#EEEDFE", text: "#3C3489", border: "#AFA9EC" },
+    items: [
+      { text: "Site tested on mobile (iOS and Android)" },
+      { text: "Site tested on tablet" },
+      { text: "Site tested on desktop at multiple screen sizes" },
+      { text: "Cross-browser check: Chrome, Safari, Firefox, Edge" },
+      { text: "No broken layouts or overlapping elements" },
+      { text: "Fonts loading correctly", note: "No fallback font flash" },
+      { text: "Logo displays correctly at all sizes" },
+    ]
+  },
+  {
+    label: "Performance & Security",
+    color: { bg: "#FAEEDA", text: "#854F0B", border: "#EF9F27" },
+    items: [
+      { text: "SSL certificate active (site loads on https://)", note: "Padlock visible in browser bar" },
+      { text: "Page speed tested", note: "Google PageSpeed Insights or GTmetrix" },
+      { text: "Images compressed and optimized" },
+      { text: "Caching plugin configured" },
+      { text: "Security plugin installed and active" },
+      { text: "Automatic backups enabled" },
+      { text: "WordPress core, theme, and plugins up to date" },
+    ]
+  },
+  {
+    label: "Domain & Hosting",
+    color: { bg: "#FAECE7", text: "#993C1D", border: "#F0997B" },
+    items: [
+      { text: "Domain DNS pointed to hosting server" },
+      { text: "www and non-www both resolve correctly" },
+      { text: "Email addresses (if any) tested and working" },
+      { text: "Hosting plan confirmed and active" },
+      { text: "Client has login credentials for hosting and WordPress" },
+    ]
+  },
+  {
+    label: "Final Sign-Off",
+    color: { bg: "#E1F5EE", text: "#0F6E56", border: "#5DCAA5" },
+    items: [
+      { text: "Client has given written sign-off to launch" },
+      { text: "Staging or dev URL redirected / taken down" },
+      { text: "404 error page is customised and on-brand" },
+      { text: "Privacy policy and cookie notice in place", note: "If required for your region" },
+      { text: "Post-launch walkthrough or training call scheduled" },
+      { text: "Maintenance plan confirmed and activated" },
+    ]
+  }
+];
+
+let state = {};
+let allIds = [];
+const container = document.getElementById('checklist');
+
+sections.forEach((sec, si) => {
+  const wrap = document.createElement('div');
+  wrap.className = 'section';
+  const badge = `<span class="sec-badge" style="background:${sec.color.bg};color:${sec.color.text};border:0.5px solid ${sec.color.border}">${sec.items.length}</span>`;
+  wrap.innerHTML = `<div class="sec-header">${sec.label}${badge}</div>`;
+  sec.items.forEach((item, ii) => {
+    const id = `${si}-${ii}`;
+    allIds.push(id);
+    state[id] = false;
+    const row = document.createElement('div');
+    row.className = 'item';
+    row.id = 'item-' + id;
+    row.onclick = () => toggle(id);
+    row.innerHTML = `<div class="cb" id="chk-${id}"></div><div><div class="item-text">${item.text}</div>${item.note ? `<div class="item-note">${item.note}</div>` : ''}</div>`;
+    wrap.appendChild(row);
+  });
+  container.appendChild(wrap);
+});
+
+updateStats();
+
+function toggle(id) {
+  state[id] = !state[id];
+  document.getElementById('chk-' + id).className = 'cb' + (state[id] ? ' checked' : '');
+  document.getElementById('item-' + id).className = 'item' + (state[id] ? ' done' : '');
+  updateStats();
+}
+
+function updateStats() {
+  const done = Object.values(state).filter(Boolean).length;
+  const total = allIds.length;
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-left').textContent = total - done;
+  document.getElementById('prog-bar').style.width = (done / total * 100) + '%';
+  document.getElementById('prog-label').textContent = done + ' / ' + total;
+  document.getElementById('launch-banner').style.display = done === total ? 'block' : 'none';
+}
+
+function resetAll() {
+  allIds.forEach(id => {
+    state[id] = false;
+    document.getElementById('chk-' + id).className = 'cb';
+    document.getElementById('item-' + id).className = 'item';
+  });
+  updateStats();
+}
+</script>
+</body>
+</html>
